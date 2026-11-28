@@ -1,194 +1,158 @@
 # Percolation after Anthropic
 
-A machine-checked **Lean 4** development of the Kozma–Nitzan connection inequalities for
-Bernoulli percolation and of their extension to independent hyperedges and site percolation.
-It formalizes the conjectures and questions of
-
-> Gady Kozma and Shahaf Nitzan,
-> *A reduction of the θ(p_c)=0 problem to a conjectured inequality*,
-> [arXiv:2401.12397](https://arxiv.org/abs/2401.12397).
-
-Its headline theorem is that nearest-neighbour Bernoulli site percolation on `ℤ^d`, `d ≥ 3`,
-has no infinite open cluster at its critical parameter, `θ_site(p_c) = 0`. The results on the
-Kozma–Nitzan conjectures are stated precisely in the accompanying manuscript,
-[`docs/kn-results.pdf`](docs/kn-results.pdf) ([LaTeX](docs/kn-results.tex)), which follows the
-numbering of the paper above. [`VERIFICATION.md`](VERIFICATION.md) records the review and the
-reproducible checks. Every theorem stated below is proved, and none takes a result cited from
-the literature as a hypothesis; see
-[Standing assumptions and scope](#standing-assumptions-and-scope).
-
-The development extends [Anthropic's formalization of `θ(p_c) = 0` for bond percolation](https://github.com/anthropics/formal-math/tree/795efb86f191735c5481675763537cfb4ff37e55/percolation),
-a git dependency pinned to one commit, and is built on
-[mathlib](https://github.com/leanprover-community/mathlib4). The dependency proves the bond
-result; this repository adds the Kozma–Nitzan inequalities, their extension to independent
-hyperedges and the site percolation theorem. The upstream notice of the dependency is retained
-in [`NOTICE`](NOTICE).
-
 [![CI](https://github.com/nitromannitol/percolation-after-anthropic/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/nitromannitol/percolation-after-anthropic/actions/workflows/build.yml)
 [![Comparator audit](https://github.com/nitromannitol/percolation-after-anthropic/actions/workflows/comparator.yml/badge.svg?branch=main)](https://github.com/nitromannitol/percolation-after-anthropic/actions/workflows/comparator.yml)
 
-## What is proved
+A Lean 4 development of the connection inequalities conjectured by Kozma and Nitzan, of their
+extension to independent hyperedges, and of the theorem that Bernoulli site percolation on `ℤᵈ`,
+`d ≥ 3`, has no infinite open cluster at its critical parameter. The conjectures and questions are
+those of
 
-The finite results concern a finite weighted graph with independent edges, in which `o ↔ A`
-means that `o` is connected to some vertex of `A`. The development proves the connection
-inequalities of Kozma and Nitzan (Conjectures 1–4 and 6, numbered as in their paper; there is
-no Conjecture 5 and no Question 6), answers their Questions 5, 7 and 9, and refutes the
-every-minimizer reading of Question 8. It then proves the finite connection inequality for
-independent labelled hyperedges, represents site percolation by incidence hyperedges, and
-carries out the lattice exploration and the parameter descent that give the headline theorem.
-The setting is stated precisely in
-[Standing assumptions and scope](#standing-assumptions-and-scope).
+> Gady Kozma and Shahaf Nitzan,
+> [*A reduction of the θ(p_c)=0 problem to a conjectured inequality*](https://arxiv.org/abs/2401.12397),
+> arXiv:2401.12397 (2024).
 
-The headline theorem is in [`Hypergraph/FinalCriticality.lean`](Hypergraph/FinalCriticality.lean),
-the Kozma–Nitzan results are in [`KNConjectures/`](KNConjectures/), and the hyperedge
-inequality is in [`Hypergraph/FiniteHyperGluingClosed.lean`](Hypergraph/FiniteHyperGluingClosed.lean).
+The accompanying manuscript, [`docs/kn-results.pdf`](docs/kn-results.pdf)
+([LaTeX](docs/kn-results.tex)), states the results with the numbering of Kozma and Nitzan.
 
-| Paper | Lean declaration | Content |
-| --- | --- | --- |
-| Headline theorem | `KNAll.Site.site_no_percolation_at_critical` | `θ_site(p_c) = 0` for site percolation on `ℤ^d`, `d ≥ 3` ([`FinalCriticality.lean`](Hypergraph/FinalCriticality.lean)) |
-| Hyperedge gluing | `KNAll.Site.FiniteHyperGluingClosed.hyperedgeGluing` | the finite connection inequality for independent labelled hyperedges ([`FiniteHyperGluingClosed.lean`](Hypergraph/FiniteHyperGluingClosed.lean)) |
-| Conjecture 1 | `KNAll.conjecture1_holds` | `P(o ↔ b) ≥ P(o ↔ A) min_{x∈A} P(x ↔ b)` ([`Conjectures.lean`](KNConjectures/Conjectures.lean)) |
-| Conjecture 1, second proof | `KN1Corollary.kozmaNitzan_conjecture1` | derived directly from the bond-percolation proof of the dependency ([`KozmaNitzanConjecture1.lean`](KNConjectures/KozmaNitzanConjecture1.lean)) |
-| Conjecture 2 and its strong form (display (3)) | `KNAll.conjecture2_holds`, `KNAll.conjecture2Strong_holds` | `P(o ↔ b) ≥ min_{x∈A} P(o ↔ A, x ↔ b)`, and `P(o ↔ b, o ↔ A) ≥ min_{x∈A} P(x ↔ b, o ↔ A)` ([`Conjectures.lean`](KNConjectures/Conjectures.lean)) |
-| Conjecture 3 | `KNAll.conjecture3_holds` | derived from Conjecture 1 ([`Conjectures.lean`](KNConjectures/Conjectures.lean)) |
-| Conjecture 4 | `KNAll.conjecture4_holds`, `KNAll.conjecture4Fixed_holds`, `KNAll.conjecture4_clusterProperty_holds` | `E[F(C_o); o ↔ A] ≥ min_{x∈A} E[F(C_x); o ↔ A]` for every increasing `F`, with the minimizer fixed before conditioning, and for monotone cluster properties ([`Conjectures.lean`](KNConjectures/Conjectures.lean), [`ClusterProperty.lean`](KNConjectures/ClusterProperty.lean)) |
-| Conjecture 6 | `KNAll.Guarded.conjecture6_holds`, `KNAll.Guarded.conjecture6Strong_holds` | the inequality of Conjecture 6 and its strong form without the endpoint hypotheses of display (39) ([`Conjecture6Proof.lean`](KNConjectures/Conjecture6Proof.lean)) |
-| Question 5 | `KNAll.question5_holds` | one probability distribution on the relay set `A`, independent of `b`, whose weighted row of joint connection probabilities is bounded coordinatewise by the connection probabilities from `o` ([`Question5.lean`](KNConjectures/Question5.lean)) |
-| Question 7 (display (41)) | `KNAll.question7_holds` | if `a ∈ A` minimises `P(a ↔ b)` over `A`, then `P(o ↔ A, a ↔ b) ≤ P(o ↔ b, o ↔ A)` ([`Conjectures.lean`](KNConjectures/Conjectures.lean)) |
-| Question 8 | `KNAll.not_question8EveryMin` | a counterexample to the every-minimizer reading ([`Question8Counterexample.lean`](KNConjectures/Question8Counterexample.lean)) |
-| Question 9 | `KNAll.question9_holds`, from `KNAll.setSourceFixedMin_holds` | if `a` minimises `P_H(x ↔ b)` over `A`, where `H` is `G` minus the edges at `o`, then display (41) holds ([`Question9.lean`](KNConjectures/Question9.lean), [`Question9Reduction.lean`](KNConjectures/Question9Reduction.lean)) |
-| Comparison theorem of the manuscript | `KNAll.genY_all` | the comparison principle for increasing functions of a cluster conditioned to avoid a set ([`Conjectures.lean`](KNConjectures/Conjectures.lean)) |
+Every theorem below is proved, with no `sorry` and only the standard axioms. None takes a result
+from the literature as a hypothesis. The development builds on
+[Anthropic's formalization of `θ(p_c) = 0` for bond percolation](https://github.com/anthropics/formal-math/tree/795efb86f191735c5481675763537cfb4ff37e55/percolation),
+a git dependency pinned to one commit, whose notice is kept in [`NOTICE`](NOTICE).
 
-**The headline theorem.** [`Hypergraph/FinalCriticality.lean`](Hypergraph/FinalCriticality.lean)
-proves
+## The results
+
+In Bernoulli percolation on a finite graph, each edge `e` is open independently with probability
+`p_e`. Write `x ↔ y` when an open path joins `x` and `y`, `o ↔ A` when `o` is joined to some vertex
+of a set `A`, and `C_x` for the open cluster of `x`. Kozma and Nitzan showed that a uniform form of
+the inequality below (their Conjecture 3) implies that critical bond percolation on `ℤᵈ` has no
+infinite cluster. They posed five conjectures and four questions; there is no Conjecture 5 and no
+Question 6. In every statement, `o` and `b` are vertices and `A` is a nonempty set of vertices.
+
+- **Conjecture 1.** `P(o ↔ b) ≥ P(o ↔ A) · min_{x∈A} P(x ↔ b)`.
+- **Conjecture 2.** `P(o ↔ b) ≥ min_{x∈A} P(o ↔ A, x ↔ b)`, and its stronger form, display (3):
+  `P(o ↔ b, o ↔ A) ≥ min_{x∈A} P(o ↔ A, x ↔ b)`.
+- **Conjecture 3.** For every `ε > 0` there is `δ > 0` such that, on every finite graph, if
+  `P(o ↔ A) > 1 − δ` and `P(x ↔ b) > 1 − δ` for every `x ∈ A`, then `P(o ↔ b) > 1 − ε`.
+- **Conjecture 4.** For every monotone cluster property `f`,
+  `E[f(o); o ↔ A] ≥ min_{x∈A} E[f(x); o ↔ A]`. Here `f(x)` depends only on `C_x`, increases with
+  it, and takes the same value at the two ends of an open edge.
+- **Conjecture 6.** Let `a` minimize `P(x ↔ b)` over `A`, and let `e = {v, w}` be an edge with
+  `P(x ↔ b) ≥ P(x ↔ A) P(a ↔ b)` for `x = v, w` (display (39)). Then
+  `P^e(v ↔ b) ≥ P^e(v ↔ A) P^e(a ↔ b)`, where `P^e` sets `p_e = 1`.
+- **Question 5.** Are there weights `c_x ≥ 0` on `A`, summing to one and not depending on `b`, with
+  `P(o ↔ b) ≥ Σ_{x∈A} c_x P(o ↔ A, x ↔ b)` for every `b`?
+- **Questions 7, 8 and 9.** Does `P(o ↔ b, o ↔ A) ≥ P(o ↔ A, a ↔ b)` (display (41)) hold when `a`
+  minimizes, over `x ∈ A`, the quantity `P(x ↔ b)` (Question 7), `P(x ↔ b, o ↮ A)` (Question 8),
+  or `P(x ↔ b)` with the edges at `o` closed (Question 9)?
+
+The development proves Conjectures 1, 2, 3, 4 and 6 and answers Questions 5, 7 and 9 yes. It
+refutes Question 8 under the reading that every minimizing vertex must work, by a four-vertex
+graph. Several forms are stronger than asked: in Conjecture 4 the minimizer can be chosen before
+conditioning, and Conjecture 6 holds without the hypotheses of display (39).
+
+The development then proves the inequality of Conjecture 1 for independent labelled hyperedges.
+Site percolation is a model of this kind, with one hyperedge per vertex. An exploration of the
+lattice and a descent in the parameter then give the main theorem.
+
+**Theorem.** Let `d ≥ 3`, and let each vertex of `ℤᵈ` be open independently with probability `p`.
+Let `θ_site(p)` be the probability that the open cluster of the origin is infinite, and
+`p_c = inf {p : θ_site(p) > 0}`. Then `θ_site(p_c) = 0`.
+
+## The main theorems in Lean
+
+The main theorem is in [`Hypergraph/FinalCriticality.lean`](Hypergraph/FinalCriticality.lean):
 
 ```lean
 KNAll.Site.site_no_percolation_at_critical (d : ℕ) (hd : 3 ≤ d) :
   thetaSite d (criticalProbSiteI d) = 0
 ```
 
-where `thetaSite d p` is the probability that the open cluster of the origin is infinite for
-site percolation on `ℤ^d` in which every vertex is open independently with probability `p`,
-and `criticalProbSite d` is the infimum of `{p ∈ [0,1] | θ(p) > 0} ∪ {1}`, regarded as a point
-`criticalProbSiteI d` of the unit interval. The theorem has no argument other than the
-dimension and `3 ≤ d`. The same file states the conclusion with the cluster and measure
-definitions unfolded (`site_no_percolation_at_critical_expanded` and
-`site_no_percolation_at_critical_primitive`), proves that the critical parameter lies strictly
-between zero and one (`criticalProbSite_mem_Ioo_of_three_le`), and bundles the phase transition
-in `site_phase_transition`. The planar site result is outside this declaration's scope.
+Here `thetaSite d p` is the probability that the open cluster of the origin is infinite, and
+`criticalProbSiteI d` is the infimum of `{p ∈ [0,1] | θ(p) > 0} ∪ {1}`, as a point of the unit
+interval. The theorem has no hypothesis other than `3 ≤ d`. The same file states it with the
+definitions unfolded (`site_no_percolation_at_critical_primitive`) and proves that `0 < p_c < 1`
+(`criticalProbSite_mem_Ioo_of_three_le`).
 
-**The Kozma–Nitzan inequalities.** [`KNConjectures/`](KNConjectures/) contains the finite bond
-results, with the numbering of Kozma and Nitzan. These are affirmative answers to Questions 5,
-7 and 9 and a counterexample to the **every-minimizer** reading of Question 8: the inequality
-fails for a vertex that minimizes the avoidance-conditioned score `P(a ↔ b, o ↮ A)` on a
-four-vertex graph in which `P(o ↮ A) = 0` and both vertices of `A` minimize. The distinction
-matters when minimizers tie, and the counterexample does not refute an existential choice among
-tied minimizers. Conjecture 1 follows from the strong form of Conjecture 2 by Harris's
-inequality, and Conjecture 3 from Conjecture 1.
+| Result | Lean declaration | File |
+| --- | --- | --- |
+| Site percolation at `p_c`, `d ≥ 3` | `KNAll.Site.site_no_percolation_at_critical` | [`FinalCriticality.lean`](Hypergraph/FinalCriticality.lean) |
+| Inequality for independent hyperedges | `KNAll.Site.FiniteHyperGluingClosed.hyperedgeGluing` | [`FiniteHyperGluingClosed.lean`](Hypergraph/FiniteHyperGluingClosed.lean) |
+| Conjecture 1 | `KNAll.conjecture1_holds` | [`Conjectures.lean`](KNConjectures/Conjectures.lean) |
+| Conjecture 1, a second proof from the bond library | `KN1Corollary.kozmaNitzan_conjecture1` | [`KozmaNitzanConjecture1.lean`](KNConjectures/KozmaNitzanConjecture1.lean) |
+| Conjecture 2 | `KNAll.conjecture2_holds` | [`Conjectures.lean`](KNConjectures/Conjectures.lean) |
+| Display (3), the strong form of Conjecture 2 | `KNAll.conjecture2Strong_holds` | [`Conjectures.lean`](KNConjectures/Conjectures.lean) |
+| Conjecture 3 | `KNAll.conjecture3_holds` | [`Conjectures.lean`](KNConjectures/Conjectures.lean) |
+| Conjecture 4, for increasing functions of the cluster | `KNAll.conjecture4_holds` | [`Conjectures.lean`](KNConjectures/Conjectures.lean) |
+| Conjecture 4, minimizer chosen before conditioning | `KNAll.conjecture4Fixed_holds` | [`Conjectures.lean`](KNConjectures/Conjectures.lean) |
+| Conjecture 4, for monotone cluster properties | `KNAll.conjecture4_clusterProperty_holds` | [`ClusterProperty.lean`](KNConjectures/ClusterProperty.lean) |
+| Conjecture 6 | `KNAll.Guarded.conjecture6_holds` | [`Conjecture6Proof.lean`](KNConjectures/Conjecture6Proof.lean) |
+| Conjecture 6, without display (39) | `KNAll.Guarded.conjecture6Strong_holds` | [`Conjecture6Proof.lean`](KNConjectures/Conjecture6Proof.lean) |
+| Question 5 | `KNAll.question5_holds` | [`Question5.lean`](KNConjectures/Question5.lean) |
+| Question 7 | `KNAll.question7_holds` | [`Conjectures.lean`](KNConjectures/Conjectures.lean) |
+| Question 8, every-minimizer reading refuted | `KNAll.not_question8EveryMin` | [`Question8Counterexample.lean`](KNConjectures/Question8Counterexample.lean) |
+| Question 9 | `KNAll.question9_holds` | [`Question9.lean`](KNConjectures/Question9.lean) |
+| Comparison theorem of the manuscript | `KNAll.genY_all` | [`Conjectures.lean`](KNConjectures/Conjectures.lean) |
 
-**Hypergraphs and site percolation.** [`Hypergraph/`](Hypergraph/) proves the finite connection
-inequality for independent labelled hyperedges, represents site percolation by incidence
-hyperedges, and carries out the lattice exploration and the parameter descent that give the
-headline theorem.
+How to read the statements: the finite results are about the vertex set `Fin n`, with edge
+probabilities `w : Sym2 (Fin n) → unitInterval` and the product measure `prodBernoulli w`. The
+conjectures and questions are closed propositions in
+[`Statements.lean`](KNConjectures/Statements.lean), [`Statements6.lean`](KNConjectures/Statements6.lean),
+[`Statements9.lean`](KNConjectures/Statements9.lean) and [`Question8Defs.lean`](KNConjectures/Question8Defs.lean),
+whose docstrings give the page or display of Kozma and Nitzan. Conjecture 3 is the dependency's
+`Percolation.Literature.KozmaNitzan2024_conjecture3`, and Question 5 is stated by its theorem.
 
-- `KNAll.Site.FiniteHyperGluingClosed.hyperedgeGluing`
-  ([`FiniteHyperGluingClosed.lean`](Hypergraph/FiniteHyperGluingClosed.lean)): in every finite
-  model of independent hyperedges, `P(o ↔ b, o ↔ A) ≥ P(o ↔ A) min_{a∈A} P(a ↔ b)`; for edges
-  of size two this is the finite inequality of Conjecture 1.
-- `KNAll.Site.FiniteHyperGluingClosed.pinnedSiteGluing`: the same inequality for site
-  percolation on a finite graph when the observer, the target and the vertices of `A` are open
-  with probability one. `KNAll.Site.siteGluingUnpinned_of_hyperedgeGluing`
-  ([`SiteRepresentation.lean`](Hypergraph/SiteRepresentation.lean)) removes the pinning when
-  the observer and the target are distinct and lie outside `A`.
-- [`ExactReachableMacroInterpreter.lean`](Hypergraph/ExactReachableMacroInterpreter.lean) and
-  [`CoreSafeBenchmark.lean`](Hypergraph/CoreSafeBenchmark.lean) carry out the exploration and
-  its comparison process, and
-  [`ExactCommonQAssembly.lean`](Hypergraph/ExactCommonQAssembly.lean) assembles the common
-  smaller parameter.
+## Scope
 
-## Standing assumptions and scope
+- **Question 8.** The counterexample is a four-vertex graph in which `P(o ↮ A) = 0` and both
+  vertices of `A` minimize. It refutes the reading in which every minimizer must work, not an
+  existential choice among tied minimizers.
+- **Not in Lean.** Two results of the manuscript: the sharper right-hand side `P(o ↔ b, o ↔ A)` in
+  its theorem on Question 5 (the Lean theorem has the side `P(o ↔ b)` printed by Kozma and Nitzan),
+  and its positive result on Question 8 when `|A| ≤ 2`. The planar site result is outside the scope
+  of the main theorem.
+- **Statements that are not literal.** `KNAll.genY_all` gives the comparison theorem of the
+  manuscript after an order-equivalent rank replaces the real-valued order. The formal Conjecture 3
+  also covers the empty set `A`, and the formal Conjecture 6 the degenerate edge `v = w`. The
+  section "Lean Verification" of the [manuscript](docs/kn-results.tex) lists these.
+- **The bond result.** `θ(p_c) = 0` for bond percolation on `ℤᵈ`, `d ≥ 2`, is
+  `Percolation.Continuity.CSH.percolationContinuity_allDimensions`. It belongs to the dependency,
+  not to this repository.
 
-1. **Every theorem is about every instance of its model.** The finite results hold for every
-   finite weighted graph with independent edges, and the hyperedge inequality for every finite
-   model of independent labelled hyperedges. The headline theorem holds for every dimension
-   `d ≥ 3`; its only arguments are `d` and `3 ≤ d`.
-2. **Axioms and incomplete proofs.** The library (`KNConjectures/` and `Hypergraph/`) contains
-   no `sorry`, no `admit`, no `native_decide` and no new `axiom`. The axiom report of each
-   main theorem consists of exactly `propext`, `Classical.choice` and `Quot.sound`. The main
-   theorems rely on no unproved result: nothing is conditional, and none carries a hypothesis
-   on a cited result. Everything they use is available in mathlib, is proved in this repository
-   or belongs to the proved bond-percolation library of the dependency, whose theorems
-   `Percolation.Continuity.CSH.cshHolds` and
-   `Percolation.Continuity.CSH.percolationContinuity_allDimensions` (`θ(p_c) = 0` for bond
-   percolation, `d ≥ 2`) belong to that dependency and not to this repository.
-3. **Two results of the manuscript are not part of the Lean certificate.** These are the
-   sharper right-hand side `P(o ↔ b, o ↔ A)` in its theorem on Question 5 (the Lean theorem has
-   the right-hand side `P(o ↔ b)` printed by Kozma and Nitzan), and its positive result for
-   Question 8 when `|A| ≤ 2` (a unique minimizer works, and every minimizer works if
-   `P(o ↮ A) > 0`); the reading with a unique minimizer is left open for `|A| ≥ 3`. The planar
-   site result is outside the scope of the headline declaration.
-4. **Correspondence with the sources.** The Kozma–Nitzan statements are closed propositions in
-   [`Statements.lean`](KNConjectures/Statements.lean),
-   [`Statements6.lean`](KNConjectures/Statements6.lean),
-   [`Statements9.lean`](KNConjectures/Statements9.lean) and
-   [`Question8Defs.lean`](KNConjectures/Question8Defs.lean), whose docstrings give the page or
-   display of Kozma and Nitzan; Conjecture 3 is the dependency's
-   `Percolation.Literature.KozmaNitzan2024_conjecture3`, and Question 5 is stated by its
-   theorem. The section "Lean Verification" of the [manuscript](docs/kn-results.tex) lists the
-   correspondences that are not literal: `KNAll.genY_all` yields the manuscript's comparison
-   theorem after an order-equivalent rank replaces the real-valued order;
-   `KNAll.setSourceFixedMin_holds` also covers the empty source; and the formal Conjecture 3
-   quantifies over the empty set `A` as well, and the formal Conjecture 6 also covers the
-   degenerate pair `v = w`. The statement of the headline theorem is read against the
-   comparator challenge, whose [README](PercolationAudit/README.md) maps each vocabulary
-   declaration to its source in this repository or in the dependency.
+## Checking the proofs
 
-## Guarantees
+- **No `sorry`.** The library (`KNConjectures/` and `Hypergraph/`) has none. The comparator
+  challenge [`PercolationAudit/SiteCriticality/Challenge.lean`](PercolationAudit/SiteCriticality/Challenge.lean)
+  contains one intentional `sorry` at the statement, which its solution proves.
+- **Standard axioms only.** [`scripts/Audit.lean`](scripts/Audit.lean) prints the axioms of 14
+  declarations: the main theorem, `site_phase_transition`, the results on Conjectures 1, 2, 3, 4
+  and 6 and Questions 5, 7, 8 and 9, the two gluing inequalities, and the bond result of the
+  dependency. Each report is exactly `propext`, `Classical.choice` and `Quot.sound`, and the CI
+  workflow fails on `sorryAx`, on any other axiom, or on a missing report.
+- **Structural check of the main statement.** [`scripts/acceptance.py`](scripts/acceptance.py)
+  inspects the elaborated declaration, including implicit and instance binders. It permits
+  natural-number parameters and numeric lower bounds, and rejects every other hypothesis and every
+  nonstandard axiom. It does not test whether a definition expresses the intended model.
+- **Independent check of the statement.** The main theorem has a comparator pair in
+  [`PercolationAudit/`](PercolationAudit/). The `Challenge.lean` rebuilds the model from mathlib
+  alone and states the theorem; the `Solution.lean` proves it from the library.
+  [leanprover/comparator](https://github.com/leanprover/comparator) checks that the two statements
+  agree, that only the standard axioms are used, and replays the proof through an independent
+  implementation of the Lean kernel. The finite inequalities have no comparator pair. See
+  [`PercolationAudit/README.md`](PercolationAudit/README.md).
+- **Continuous integration.** The **CI** workflow builds the library, rejects any
+  `declaration uses 'sorry'`, checks the axiom reports, and runs the structural checker and the
+  exact finite checks. The **Comparator audit** workflow runs the comparator on the pair.
+  [`VERIFICATION.md`](VERIFICATION.md) records the checks.
 
-- **No `sorry`.** The library has none. The comparator challenge
-  [`PercolationAudit/SiteCriticality/Challenge.lean`](PercolationAudit/SiteCriticality/Challenge.lean)
-  contains one intentional statement-level `sorry`, which its solution file proves.
-- **Standard axioms only.** The axiom report of each of the 14 declarations printed by
-  [`scripts/Audit.lean`](scripts/Audit.lean) lists exactly `propext`, `Classical.choice` and
-  `Quot.sound`. They are the headline theorem, `site_phase_transition`, the finite results of
-  Conjectures 1, 2 (strong form), 3, 4 (fixed minimizer) and 6 and of Questions 5, 7 and 9, the
-  counterexample to the every-minimizer reading of Question 8, the two hyperedge and site
-  gluing inequalities, and the dependency's `percolationContinuity_allDimensions`. The CI
-  workflow [`build.yml`](.github/workflows/build.yml) fails if the audit log contains `sorryAx`,
-  a report with any other axiom, or no report.
-- **Structural check of the headline statement.** [`scripts/acceptance.py`](scripts/acceptance.py)
-  inspects Lean's elaborated declarations, including implicit and instance binders: it permits
-  natural-number parameters and numeric lower bounds and rejects every other assumption and
-  every nonstandard axiom. The CI workflow runs it on the headline theorem and on
-  `site_no_percolation_at_critical_primitive`. The checker tests that narrow property, not
-  whether a mathematical definition expresses the intended model.
-- **Independent check of the statement.** The headline theorem is restated, with the model
-  rebuilt from mathlib primitives alone, in
-  [`PercolationAudit/SiteCriticality/Challenge.lean`](PercolationAudit/SiteCriticality/Challenge.lean).
-  The solution file proves the restatement from the library, and
-  [leanprover/comparator](https://github.com/leanprover/comparator) checks that the
-  restatement is proved, with only the three standard axioms, through independent
-  implementations of the Lean kernel. The Kozma–Nitzan inequalities and the hyperedge
-  theorems have no comparator pair. See [`PercolationAudit/README.md`](PercolationAudit/README.md)
-  and [`PercolationAudit/DESIGN.md`](PercolationAudit/DESIGN.md).
-- **Pinned toolchain and dependencies.** Lean `v4.32.0`, mathlib
-  `81a5d257c8e410db227a6665ed08f64fea08e997`, and the bond-percolation library at one exact
-  commit, as recorded in [`lake-manifest.json`](lake-manifest.json) (see
-  [Building](#building)). [`lakefile.toml`](lakefile.toml) requires only the bond-percolation
-  library; mathlib and the other packages are resolved through it and pinned by the manifest.
-
-## Size
-
-The library contains 226 Lean files with 99,024 physical lines (`KNConjectures`: 41 files and
-14,389 lines; `Hypergraph`: 185 files and 84,635 lines), on top of mathlib and the
-bond-percolation library of the dependency. The comparator sources under `PercolationAudit/`
-are counted separately.
+The library contains 226 Lean files with 99,024 lines (`KNConjectures`: 41 files, 14,389 lines;
+`Hypergraph`: 185 files, 84,635 lines), built on mathlib and the bond-percolation library.
 
 ## Building
 
-Install Git, Python 3 and [elan](https://github.com/leanprover/elan). The toolchain is pinned
-in [`lean-toolchain`](lean-toolchain) and selects Lean **4.32.0**, and Lake fetches the
-dependencies. Allow substantial disk space for mathlib and the bond development. From a clone:
+Install Git, Python 3 and [elan](https://github.com/leanprover/elan). The toolchain is pinned in
+[`lean-toolchain`](lean-toolchain) and selects Lean **4.32.0**, and Lake fetches the dependencies.
+Allow substantial disk space for mathlib and the bond development. From a clone:
 
 ```sh
 git clone https://github.com/nitromannitol/percolation-after-anthropic.git
@@ -196,9 +160,9 @@ cd percolation-after-anthropic
 bash scripts/bootstrap.sh
 ```
 
-The bootstrap explicitly fetches the pinned upstream commit, which is on no branch of
+The bootstrap fetches the pinned upstream commit, which is on no branch of
 `anthropics/formal-math` (its default branch no longer contains `percolation/`), downloads the
-mathlib cache, and runs the normal Lake build. Later builds use
+mathlib cache, and runs the Lake build. Later builds use
 
 ```sh
 lake exe cache get          # prebuilt mathlib
@@ -206,13 +170,10 @@ lake build                  # the default targets KNConjectures and Hypergraph
 lake build PercolationAudit # the Mathlib-only comparator surface, not a default target
 ```
 
-The bond-percolation library has no prebuilt cache, so the first build compiles it as well as
-the library. Both `autoImplicit` and `relaxedAutoImplicit` are disabled. The two default
-targets cover every module of the library. The bond library is fetched as a dependency rather
-than duplicated here, and `lake-manifest.json` pins mathlib and all transitive packages.
-`import KNConjectures` and `import Hypergraph` load the two parts of the development.
-
-The dependencies, at the exact revisions of `lake-manifest.json`:
+The bond-percolation library has no prebuilt cache, so the first build compiles it as well as the
+library. `import KNConjectures` and `import Hypergraph` load the two parts of the development.
+[`lakefile.toml`](lakefile.toml) requires only the bond-percolation library; mathlib and the other
+packages are resolved through it and pinned in [`lake-manifest.json`](lake-manifest.json):
 
 | Package | Revision |
 | --- | --- |
@@ -239,23 +200,16 @@ python3 tests/exact_hypergraph_checks.py
 python3 Hypergraph/boolean-tutte/verify.py
 ```
 
-`scripts/Audit.lean` prints the principal statements and their axioms; `scripts/acceptance.py`
-is the structural checker described under Guarantees; `tests/test_acceptance.py` is its
-regression suite, which compiles Lean fixtures with hidden hypotheses and a custom axiom;
-`tests/exact_hypergraph_checks.py` and `Hypergraph/boolean-tutte/verify.py` are exact finite
-enumerations. The exact enumerations are additional finite checks, not proofs of the general
-results. Selected output of these commands is in [`verification/`](verification/).
+`tests/test_acceptance.py` is the regression suite of the structural checker. The last two
+commands are exact finite enumerations, extra checks and not proofs of the general results.
+Selected output is in [`verification/`](verification/).
 
 ## Running the comparator
 
 The configuration
 [`PercolationAudit/SiteCriticality/comparator.json`](PercolationAudit/SiteCriticality/comparator.json)
-permits exactly `propext`, `Classical.choice` and `Quot.sound`. The comparator checks that the
-solution proves the challenge statement, compares their dependency closures, and replays the
-proof with the Lean kernel and the nanoda kernel.
-
-The challenge elaborates on mathlib alone, and the comparator replays the solution, from the
-repository root:
+permits exactly `propext`, `Classical.choice` and `Quot.sound` and enables the nanoda kernel. From
+the repository root:
 
 ```sh
 bash PercolationAudit/check_standalone.sh PercolationAudit/SiteCriticality/Challenge.lean
@@ -265,54 +219,30 @@ COMPARATOR_LANDRUN=<landrun> COMPARATOR_LEAN4EXPORT=<lean4export> COMPARATOR_NAN
   lake env <comparator>/.lake/build/bin/comparator PercolationAudit/SiteCriticality/comparator.json
 ```
 
-The first command is expected to finish with `rc=0` and exactly one `declaration uses 'sorry'`
-warning, and the comparator with `Your solution is okay!`. The tools are built at the pins
-`leanprover/comparator` commit `575674928e239f5bc452aab72d1dd7b0f1326494`, `lean4export` at
-the tag of the toolchain (`v4.32.0`), nanoda at `6ae1f0cd962f081f6c423454c5da729d841236a7` and
-landrun at `811cfff51ceaf3d9843708aa6d22e9b84ccac8b4`; the
-[audit README](PercolationAudit/README.md) gives the details.
-
-There are two continuous-integration workflows: **CI** builds the library, rejects any
-`declaration uses 'sorry'`, checks the axiom reports and runs the structural checker and the
-exact finite checks; **Comparator audit** checks the challenge/solution pair. Both run on
-pushes to `main` and can be started manually from the
-[Actions page](https://github.com/nitromannitol/percolation-after-anthropic/actions). See
-[`CONTRIBUTING.md`](CONTRIBUTING.md) for build conventions.
+The first command should finish with `rc=0` and exactly one `declaration uses 'sorry'` warning, and
+the comparator with `Your solution is okay!`. The tools are built at the pins
+`leanprover/comparator` commit `575674928e239f5bc452aab72d1dd7b0f1326494`, `lean4export` at the
+tag of the toolchain (`v4.32.0`), nanoda at `6ae1f0cd962f081f6c423454c5da729d841236a7` and landrun
+at `811cfff51ceaf3d9843708aa6d22e9b84ccac8b4`. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for build
+conventions.
 
 ## Repository layout
 
 ```text
-KNConjectures/        the finite bond results: Conjectures 1-4 and 6, Questions 5, 7 and 9,
-                      and the Question 8 counterexample (Statements*.lean state them)
-KNConjectures.lean    the root module of that library
-Hypergraph/           the finite hyperedge inequality, site percolation, the lattice
-                      exploration and parameter descent; FinalCriticality.lean is the
-                      headline theorem
+KNConjectures/        the finite bond results; Statements*.lean state the conjectures and questions
+Hypergraph/           the hyperedge inequality, site percolation and the main theorem
+                      (FinalCriticality.lean)
 Hypergraph/boolean-tutte/
-                      the Boolean-Tutte completion: a manuscript on an exact finite linear
-                      program on Boolean gate signatures and its exact-arithmetic regression
-                      (verify.py); separate from the lattice criticality proof and not part
-                      of the Lean development
-Hypergraph.lean       the root module of that library
-PercolationAudit/     the Mathlib-only comparator surface
-  SiteCriticality/      Challenge.lean, SolutionBasic.lean, Solution.lean, comparator.json
-  Support/              SiteCriticalityBridge.lean, the bridge used by the solution
-  check_standalone.sh   standalone elaboration and vocabulary check
-  README.md, DESIGN.md  what is checked and how the surface is built
-docs/                 the KN manuscript, kn-results.tex and kn-results.pdf
+                      a manuscript on an exact finite linear program and its regression (verify.py);
+                      separate from the main theorem and not part of the Lean development
+PercolationAudit/     the Mathlib-only comparator pair for the main theorem
+docs/                 the manuscript, kn-results.tex and kn-results.pdf
 scripts/              bootstrap.sh, Audit.lean, acceptance.py
 tests/                test_acceptance.py, exact_hypergraph_checks.py
 verification/         selected output of the verification commands
-source-layout.json    maps the module names used in the manuscript (KN.*) to the paths here
+source-layout.json    maps the module names of the manuscript (KN.*) to the paths here
 VERIFICATION.md       the review and the reproducible checks
-lakefile.toml, lake-manifest.json, lean-toolchain
-                      the build configuration and its pins
-.github/workflows/    build.yml and comparator.yml
-CONTRIBUTING.md, CITATION.cff, formalization.yaml, LICENSE, NOTICE
 ```
-
-Theorem namespaces follow the numbering of the sources (`KNAll`, `KNAll.Guarded`,
-`KNAll.Site`).
 
 ## How this was built
 
