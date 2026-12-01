@@ -3,10 +3,9 @@
 [![CI](https://github.com/nitromannitol/percolation-after-anthropic/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/nitromannitol/percolation-after-anthropic/actions/workflows/build.yml)
 [![Comparator audit](https://github.com/nitromannitol/percolation-after-anthropic/actions/workflows/comparator.yml/badge.svg?branch=main)](https://github.com/nitromannitol/percolation-after-anthropic/actions/workflows/comparator.yml)
 
-A Lean 4 development of the connection inequalities conjectured by Kozma and Nitzan, of their
-extension to independent hyperedges, and of the theorem that Bernoulli site percolation on `ℤᵈ`,
-`d ≥ 3`, has no infinite open cluster at its critical parameter. The conjectures and questions are
-those of
+The connection inequalities conjectured by Kozma and Nitzan compare the probabilities of several vertices being joined by open paths.
+This repository proves the inequalities in Lean, extends them to independent hyperedges, and proves that Bernoulli site percolation on `ℤᵈ`, `d ≥ 3`, has no infinite cluster at criticality.
+The conjectures and questions come from
 
 > Gady Kozma and Shahaf Nitzan,
 > [*A reduction of the θ(p_c)=0 problem to a conjectured inequality*](https://arxiv.org/abs/2401.12397),
